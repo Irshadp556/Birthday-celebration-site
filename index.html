@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday, Aleema — A Grand Celebration</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23fdf8f1' stroke='%23b07d2b' stroke-width='2'/%3E%3Cpath d='M16 5 C18.5 11.5 20.5 13.5 27 16 C20.5 18.5 18.5 20.5 16 27 C13.5 20.5 11.5 18.5 5 16 C11.5 13.5 13.5 11.5 16 5 Z' fill='%23b07d2b'/%3E%3C/svg%3E" />
+  <meta name="description" content="A warm, interactive birthday celebration website dedicated to our dearest mother, featuring a grand welcome, smooth-scrolling story, photo carousel, celebration tasks, themes, and a wish wall." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="locked">
+  <!-- Scroll progress ribbon -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Global Celebration Canvas: sparkles, confetti, petals, fireworks -->
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- =====================================================================
+       Welcome Entrance Theme (Full-screen Grand Invitation)
+       ===================================================================== -->
+  <div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-frame">
+      <svg class="welcome-crest" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" stroke="currentColor" stroke-width="1.2" opacity="0.45" />
+        <circle cx="40" cy="40" r="29" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity="0.6" />
+        <path d="M40 16 C45 28, 52 35, 64 40 C52 45, 45 52, 40 64 C35 52, 28 45, 16 40 C28 35, 35 28, 40 16 Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.12" />
+        <path d="M40 27 C42.5 34, 46 37.5, 53 40 C46 42.5, 42.5 46, 40 53 C37.5 46, 34 42.5, 27 40 C34 37.5, 37.5 34, 40 27 Z" fill="currentColor" />
+      </svg>
+
+      <span class="eyebrow">You Are Warmly Invited</span>
+      <h2 class="welcome-title" id="welcomeTitle">
+        Welcome to the Celebration of
+        <em data-mom-name>Our Dearest Aleema</em>
+      </h2>
+      <p class="welcome-copy">
+        Step inside a heartfelt tribute crafted with love, treasured memories, joyful celebration tasks, and a wall of wishes from everyone who adores her.
+      </p>
+
+      <div class="welcome-theme-row">
+        <span class="welcome-theme-label">Choose a Celebration Theme</span>
+        <div class="theme-pills" role="group" aria-label="Celebration themes">
+          <button type="button" class="theme-pill" data-set-theme="ivory">
+            <span class="swatch-dot" style="background: linear-gradient(135deg,#f5e6d2,#b07d2b);"></span>
+            Champagne Ivory
+          </button>
+          <button type="button" class="theme-pill" data-set-theme="rose">
+            <span class="swatch-dot" style="background: linear-gradient(135deg,#f5dde4,#b85c70);"></span>
+            Blossom Rose
+          </button>
+          <button type="button" class="theme-pill active" data-set-theme="midnight">
+            <span class="swatch-dot" style="background: linear-gradient(135deg,#141f35,#e4b963);"></span>
+            Midnight Gala
+          </button>
+          <button type="button" class="theme-pill" data-set-theme="marigold">
+            <span class="swatch-dot" style="background: linear-gradient(135deg,#fae0bd,#d17410);"></span>
+            Sunset Marigold
+          </button>
+        </div>
+      </div>
+
+            <div class="welcome-actions">
+        <button type="button" class="btn btn-primary welcome-enter-btn" id="enterCelebrationBtn">
+          Enter the Celebration
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+      <p class="welcome-hint">Tip: All photos are pre-loaded from the photos folder.</p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Sticky Top Navigation
+       ===================================================================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2 C16.5 8.5 19.5 11.5 26 14 C19.5 16.5 16.5 19.5 14 26 C11.5 19.5 8.5 16.5 2 14 C8.5 11.5 11.5 8.5 14 2 Z" fill="currentColor" opacity="0.9"/>
+        </svg>
+        <span>For <span data-mom-short>Aleema</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#story">Her Story</a>
+        <a href="#memories">Memories</a>
+        <a href="#tasks">Celebration Tasks</a>
+        <a href="#wishes">Wish Wall</a>
+      </nav>
+
+      <div class="header-controls">
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="Change celebration theme" aria-label="Change celebration theme" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" opacity="0.25"/><circle cx="8.5" cy="9.5" r="1.1"/><circle cx="11.5" cy="7.5" r="1.1"/><circle cx="8.5" cy="14" r="1.1"/></svg>
+        </button>
+
+        <div class="theme-popover" id="themePopover" role="menu" aria-label="Celebration themes menu">
+          <p class="theme-popover-title">Celebration Themes</p>
+          <button type="button" class="theme-option" data-set-theme="ivory">
+            <span class="swatch-dot" style="background: linear-gradient(135deg,#f5e6d2,#b07d2b);"></span>
+            Champagne Ivory
+          </button>
+          <button type="button" class="theme-option" data-set-theme="rose">
+            <span class="swatch-dot" style="background: linear-gradient(135deg,#f5dde4,#b85c70);"></span>
+            Blossom Rose
+          </button>
+          <button type="button" class="theme-option active" data-set-theme="midnight">
+            <span class="swatch-dot" style="background: linear-gradient(135deg,#141f35,#e4b963);"></span>
+            Midnight Gala
+          </button>
+          <button type="button" class="theme-option" data-set-theme="marigold">
+            <span class="swatch-dot" style="background: linear-gradient(135deg,#fae0bd,#d17410);"></span>
+            Sunset Marigold
+          </button>
+        </div>
+
+        <button type="button" class="icon-btn" id="musicToggleBtn" title="Toggle music" aria-label="Toggle music" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </button>
+
+        <button type="button" class="btn btn-ghost btn-sm" id="openCustomizeBtn">
+          Customize
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ===================================================================
+         Hero Section
+         =================================================================== -->
+    <section class="hero" aria-label="Birthday Hero">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <span class="eyebrow">A Grand Birthday Tribute</span>
+          <h1 class="hero-headline">
+            Happy Birthday,
+            <em data-mom-name>Our Dearest Aleema</em>
+          </h1>
+          <p class="hero-sub" id="heroSubtitle">
+            Today we celebrate your warmth, your laughter, your endless sacrifices, and the quiet grace that turns our house into a home.
+          </p>
+          <div class="hero-actions">
+            <a href="#memories" class="btn btn-primary">Explore Memories</a>
+            <a href="#wishes" class="btn btn-ghost">Write a Birthday Wish</a>
+            <button type="button" class="btn btn-soft" id="heroFireworksBtn">Launch Fireworks</button>
+          </div>
+          <div class="hero-meta-row">
+            <div class="hero-meta-item">
+              <strong id="heroMilestone">Celebrating You</strong>
+              <span id="heroDateLabel">A Day of Joy & Gratitude</span>
+            </div>
+            <div class="hero-meta-item">
+              <strong id="heroWishCount">3 Wishes</strong>
+              <span>And growing with love</span>
+            </div>
+            <div class="hero-meta-item">
+              <strong id="heroTaskCount">0 / 5</strong>
+              <span>Celebration tasks done</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal-scale delay-2" id="heroParallax">
+          <div class="arch-frame">
+            <div class="photo-slot" data-slot-id="hero">
+              <img src="photos/hero.jpg" alt="Mom's Portrait" class="hero-photo"
+                   style="width:100%; height:100%; object-fit:cover; object-position:center 20%; display:block;"
+                   onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="photo-placeholder-ui" style="display:none; flex-direction:column; align-items:center; justify-content:center; height:100%;">
+                <div class="photo-icon-ring">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <span class="photo-placeholder-title">Aleema's Portrait</span>
+                <span class="photo-placeholder-hint">Save a photo as photos/hero.jpg</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="floating-stamp">
+            <span aria-hidden="true" style="font-size:1.35rem;">✦</span>
+            <div>
+              <strong>With Endless Love</strong>
+              <span style="color:var(--ink-muted); font-size:0.78rem;">Forever Our Heart</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a href="#story" class="scroll-cue" aria-label="Scroll to Her Story">
+        <span>Scroll</span>
+        <span class="scroll-cue-line"></span>
+      </a>
+    </section>
+
+    <!-- ===================================================================
+         Smooth-Scrolling Tribute Story Chapters
+         =================================================================== -->
+    <section id="story" class="section-alt">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="eyebrow">Chapters of Grace</span>
+          <h2 class="section-title">A Story Written in <em>Love</em></h2>
+          <p class="section-lead">
+            Every chapter of our lives carries the imprint of your kindness. Scroll gently through the moments that make you unforgettable.
+          </p>
+        </header>
+
+        <div class="story-list">
+          <article class="story-chapter">
+            <div class="story-media reveal-left">
+              <div class="photo-slot" data-slot-id="story-1">
+                <img src="photos/story-1.jpg" alt="Chapter One" class="story-photo"
+                     style="width:100%; height:100%; object-fit:cover; object-position:center 20%; display:block;"
+                     onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="photo-placeholder-ui" style="display:none; flex-direction:column; align-items:center; justify-content:center; height:100%;">
+                  <div class="photo-icon-ring">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                  </div>
+                  <span class="photo-placeholder-title">Chapter I Photo</span>
+                  <span class="photo-placeholder-hint">Save a photo as photos/story-1.jpg</span>
+                </div>
+              </div>
+            </div>
+            <div class="story-content reveal-right delay-1">
+              <span class="story-index">Chapter 01</span>
+              <h3 class="story-title">The Warmth of Every Morning</h3>
+              <p class="story-text">
+                Long before the rest of the world wakes up, your care fills every corner of our home. From quiet words of encouragement to the comforting aroma of home-cooked favorites, you taught us what unconditional love feels like.
+              </p>
+              <blockquote class="story-quote">
+                “A mother is the heartbeat that keeps every family in rhythm.”
+              </blockquote>
+            </div>
+          </article>
+
+          <article class="story-chapter">
+            <div class="story-media reveal-right">
+              <div class="photo-slot" data-slot-id="story-2">
+                <img src="photos/story-2.jpg" alt="Chapter Two" class="story-photo"
+                     style="width:100%; height:100%; object-fit:cover; object-position:center 20%; display:block;"
+                     onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="photo-placeholder-ui" style="display:none; flex-direction:column; align-items:center; justify-content:center; height:100%;">
+                  <div class="photo-icon-ring">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                  </div>
+                  <span class="photo-placeholder-title">Chapter II Photo</span>
+                  <span class="photo-placeholder-hint">Save a photo as photos/story-2.jpg</span>
+                </div>
+              </div>
+            </div>
+            <div class="story-content reveal-left delay-1">
+              <span class="story-index">Chapter 02</span>
+              <h3 class="story-title">Quiet Strength & Bright Laughter</h3>
+              <p class="story-text">
+                Through busy seasons and big milestones alike, you stood tall with patience, wisdom, and a smile that could brighten any room. You celebrate our smallest wins as though they were the grandest victories on earth.
+              </p>
+              <blockquote class="story-quote">
+                “Where you stand, love grows effortlessly.”
+              </blockquote>
+            </div>
+          </article>
+
+          <article class="story-chapter">
+            <div class="story-media reveal-left">
+              <div class="photo-slot" data-slot-id="story-3">
+                <img src="photos/story-3.jpg" alt="Chapter Three" class="story-photo"
+                     style="width:100%; height:100%; object-fit:cover; object-position:center 20%; display:block;"
+                     onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="photo-placeholder-ui" style="display:none; flex-direction:column; align-items:center; justify-content:center; height:100%;">
+                  <div class="photo-icon-ring">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                  </div>
+                  <span class="photo-placeholder-title">Chapter III Photo</span>
+                  <span class="photo-placeholder-hint">Save a photo as photos/story-3.jpg</span>
+                </div>
+              </div>
+            </div>
+            <div class="story-content reveal-right delay-1">
+              <span class="story-index">Chapter 03</span>
+              <h3 class="story-title">Here’s to Your Brightest Year Yet</h3>
+              <p class="story-text">
+                May this new chapter reward you with peaceful mornings, exciting adventures, glowing health, and laughter shared around tables filled with the people who love you most.
+              </p>
+              <blockquote class="story-quote">
+                “Today the spotlight belongs completely to you.”
+              </blockquote>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Memories Photo Carousel (Smooth Sliding + Transitions)
+         =================================================================== -->
+    <section id="memories">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="eyebrow">Gallery Carousel</span>
+          <h2 class="section-title">Moments We <em>Treasure</em></h2>
+         
+        </header>
+
+        <div class="carousel-toolbar reveal">
+          <button type="button" class="btn btn-ghost btn-sm" id="autoplayToggleBtn" aria-pressed="true">Pause Auto-Slide</button>
+        </div>
+      </div>
+
+      <div class="carousel-shell reveal-scale" id="carouselShell" aria-roledescription="carousel" aria-label="Treasured memories photo carousel">
+        <div class="carousel-track" id="carouselTrack">
+          <!-- Slides rendered by script.js -->
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="carousel-controls">
+          <button type="button" class="icon-btn" id="carouselPrev" aria-label="Previous memory slide">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Slide selector"></div>
+          <button type="button" class="icon-btn" id="carouselNext" aria-label="Next memory slide">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Celebration Mini-Tasks Quest
+         =================================================================== -->
+    <section id="tasks" class="section-alt">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="eyebrow">Interactive Celebration</span>
+          <h2 class="section-title">Small Tasks for a <em>Grand</em> Day</h2>
+          <p class="section-lead">
+            Complete all five joyful mini-tasks below to unlock a special wax-sealed birthday surprise letter and trigger the grand finale fireworks.
+          </p>
+        </header>
+
+        <div class="quest-progress-bar reveal">
+          <div class="quest-progress-head">
+            <span>Celebration Progress</span>
+            <span id="questProgressText">0 of 5 tasks completed</span>
+          </div>
+          <div class="quest-track">
+            <div class="quest-fill" id="questFill"></div>
+          </div>
+        </div>
+
+        <div class="tasks-grid">
+          <!-- Task 1: Birthday Cake Candles -->
+          <article class="task-card reveal" id="taskCardCandles">
+            <div class="task-head">
+              <div>
+                <span class="task-num">Task 01</span>
+                <h3 class="task-title">Light & Blow the Candles</h3>
+              </div>
+              <span class="task-status" id="statusCandles">Pending</span>
+            </div>
+            <p class="task-desc">
+              Tap each candle on the birthday cake to light it, then blow them out together to make a secret wish for Aleema.
+            </p>
+            <div class="task-stage">
+              <div class="cake-wrap">
+                <svg viewBox="0 0 280 185" width="100%" aria-label="Interactive birthday cake with 5 candles">
+                  <!-- Plate -->
+                  <ellipse cx="140" cy="166" rx="116" ry="12" fill="var(--primary-soft)" stroke="var(--border-strong)" stroke-width="1.5"/>
+                  <!-- Bottom tier -->
+                  <rect x="44" y="114" width="192" height="50" rx="14" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.5"/>
+                  <path d="M44 126 Q68 140 92 126 T140 126 T188 126 T236 126" stroke="var(--primary)" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <!-- Top tier -->
+                  <rect x="74" y="72" width="132" height="46" rx="12" fill="var(--accent-soft)" stroke="var(--border-strong)" stroke-width="1.5"/>
+                  <path d="M74 84 Q90 96 106 84 T140 84 T174 84 T206 84" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <!-- Candles (5 interactive hits) -->
+                  <g class="candle-hit" data-candle="0" transform="translate(96, 36)">
+                    <rect x="-5" y="12" width="10" height="28" rx="3" fill="var(--primary)"/>
+                    <line x1="0" y1="7" x2="0" y2="12" stroke="var(--ink)" stroke-width="1.5"/>
+                    <path class="candle-flame" d="M0 -8 C6 -2 5 7 0 8 C-5 7 -6 -2 0 -8 Z" fill="#ffad33"/>
+                    <circle class="cake-smoke" cx="0" cy="2" r="5" fill="var(--ink-soft)"/>
+                  </g>
+                  <g class="candle-hit" data-candle="1" transform="translate(118, 30)">
+                    <rect x="-5" y="12" width="10" height="34" rx="3" fill="var(--accent)"/>
+                    <line x1="0" y1="7" x2="0" y2="12" stroke="var(--ink)" stroke-width="1.5"/>
+                    <path class="candle-flame" d="M0 -8 C6 -2 5 7 0 8 C-5 7 -6 -2 0 -8 Z" fill="#ffad33"/>
+                    <circle class="cake-smoke" cx="0" cy="2" r="5" fill="var(--ink-soft)"/>
+                  </g>
+                  <g class="candle-hit" data-candle="2" transform="translate(140, 26)">
+                    <rect x="-5" y="12" width="10" height="38" rx="3" fill="var(--primary)"/>
+                    <line x1="0" y1="7" x2="0" y2="12" stroke="var(--ink)" stroke-width="1.5"/>
+                    <path class="candle-flame" d="M0 -8 C6 -2 5 7 0 8 C-5 7 -6 -2 0 -8 Z" fill="#ffad33"/>
+                    <circle class="cake-smoke" cx="0" cy="2" r="5" fill="var(--ink-soft)"/>
+                  </g>
+                  <g class="candle-hit" data-candle="3" transform="translate(162, 30)">
+                    <rect x="-5" y="12" width="10" height="34" rx="3" fill="var(--accent)"/>
+                    <line x1="0" y1="7" x2="0" y2="12" stroke="var(--ink)" stroke-width="1.5"/>
+                    <path class="candle-flame" d="M0 -8 C6 -2 5 7 0 8 C-5 7 -6 -2 0 -8 Z" fill="#ffad33"/>
+                    <circle class="cake-smoke" cx="0" cy="2" r="5" fill="var(--ink-soft)"/>
+                  </g>
+                  <g class="candle-hit" data-candle="4" transform="translate(184, 36)">
+                    <rect x="-5" y="12" width="10" height="28" rx="3" fill="var(--primary)"/>
+                    <line x1="0" y1="7" x2="0" y2="12" stroke="var(--ink)" stroke-width="1.5"/>
+                    <path class="candle-flame" d="M0 -8 C6 -2 5 7 0 8 C-5 7 -6 -2 0 -8 Z" fill="#ffad33"/>
+                    <circle class="cake-smoke" cx="0" cy="2" r="5" fill="var(--ink-soft)"/>
+                  </g>
+                </svg>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.5rem;">
+                <button type="button" class="btn btn-ghost btn-sm" id="lightAllCandlesBtn">Light All Candles</button>
+                <button type="button" class="btn btn-primary btn-sm" id="blowCandlesBtn" disabled>Make a Wish & Blow Out</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Task 2: Pop Balloons -->
+          <article class="task-card reveal delay-1" id="taskCardBalloons">
+            <div class="task-head">
+              <div>
+                <span class="task-num">Task 02</span>
+                <h3 class="task-title">Pop 5 Praise Balloons</h3>
+              </div>
+              <span class="task-status" id="statusBalloons">0 / 5</span>
+            </div>
+            <p class="task-desc">
+              Each balloon hides a word that describes our wonderful mother. Pop all five to fill the screen with appreciation!
+            </p>
+            <div class="task-stage">
+              <div class="balloon-stage" id="balloonStage">
+                <!-- Balloons generated by JS -->
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="resetBalloonsBtn" style="margin-top:0.8rem;">Refill Balloons</button>
+            </div>
+          </article>
+
+          <!-- Task 3: Unwrap the Gift Box -->
+          <article class="task-card reveal" id="taskCardGift">
+            <div class="task-head">
+              <div>
+                <span class="task-num">Task 03</span>
+                <h3 class="task-title">Unwrap Her Birthday Gift</h3>
+              </div>
+              <span class="task-status" id="statusGift">Pending</span>
+            </div>
+            <p class="task-desc">
+              Tap the ribboned gift box to reveal a sweet birthday promise coupon prepared especially for her.
+            </p>
+            <div class="task-stage">
+              <button type="button" class="gift-btn" id="giftBoxBtn" aria-label="Unwrap birthday gift box">
+                <svg class="gift-svg" viewBox="0 0 120 120" fill="none">
+                  <rect x="20" y="54" width="80" height="52" rx="8" fill="var(--surface-elevated)" stroke="var(--primary)" stroke-width="2"/>
+                  <rect x="53" y="54" width="14" height="52" fill="var(--accent)" opacity="0.88"/>
+                  <g class="gift-lid">
+                    <rect x="14" y="38" width="92" height="18" rx="6" fill="var(--primary)"/>
+                    <rect x="53" y="38" width="14" height="18" fill="var(--accent)"/>
+                    <path d="M60 38 C46 18 28 24 38 36 C44 42 56 38 60 38 Z" fill="var(--accent)"/>
+                    <path d="M60 38 C74 18 92 24 82 36 C76 42 64 38 60 38 Z" fill="var(--accent)"/>
+                  </g>
+                </svg>
+                <span class="btn btn-primary btn-sm" id="giftBtnLabel">Open Gift Box</span>
+              </button>
+              <div class="coupon-reveal" id="couponReveal">
+                <span class="coupon-label">Golden Birthday Promise</span>
+                <h4 class="coupon-title" id="couponTitle">Breakfast in Bed & A Day Off Everything</h4>
+                <p id="couponDesc" style="margin:0 0 0.75rem; font-size:0.88rem; color:var(--ink-muted);">
+                  Redeemable anytime — no chores, only warm tea, delicious food, and full family pampering.
+                </p>
+                <button type="button" class="btn btn-ghost btn-sm" id="nextCouponBtn">Draw Another Promise</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Task 4: Roses, Chocolates, Cake & Flower Shower -->
+          <article class="task-card reveal delay-1" id="taskCardFlowers">
+            <div class="task-head">
+              <div>
+                <span class="task-num">Task 04</span>
+                <h3 class="task-title">Send Roses, Chocolates & Cake</h3>
+              </div>
+              <span class="task-status" id="statusFlowers">Pending</span>
+            </div>
+            <p class="task-desc">
+              Treat her to a grand bouquet of roses, rich chocolates, a slice of birthday cake, and a cascading shower of celebration petals!
+            </p>
+            <div class="task-stage" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.85rem;">
+              <div style="font-size:2.35rem; line-height:1.1; letter-spacing:0.18em;" aria-label="Roses, chocolates, and piece of cake">🌹 🍫 🍰</div>
+              <p id="toastCounterText" style="margin:0; font-size:0.9rem; color:var(--ink-muted);">Tap below to send roses, chocolates & a piece of cake!</p>
+              <button type="button" class="btn btn-primary btn-sm" id="flowerShowerBtn">Send Roses, Chocolates & Cake</button>
+            </div>
+          </article>
+
+          <!-- Task 5: Write a Wish -->
+          <article class="task-card task-card-wide reveal" id="taskCardWish">
+            <div class="task-head">
+              <div>
+                <span class="task-num">Task 05</span>
+                <h3 class="task-title">Leave a Heartfelt Birthday Wish</h3>
+              </div>
+              <span class="task-status" id="statusWish">Pending</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+              <p class="task-desc" style="margin:0; max-width:640px;">
+                Head down to the Wish Wall, pick a card theme and festive sticker, and post a message she will treasure forever. Completing this task finishes the quest!
+              </p>
+              <a href="#wishes" class="btn btn-primary btn-sm">Go to Wish Wall →</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Grand Surprise Vault -->
+        <div class="surprise-vault reveal-scale" id="surpriseVault">
+          <div class="surprise-seal" id="surpriseSeal" aria-hidden="true">🔒</div>
+          <span class="eyebrow">Grand Surprise</span>
+          <h3 class="section-title" style="font-size:clamp(1.6rem,3.2vw,2.35rem); margin-bottom:0.4rem;">
+            A Wax-Sealed <em>Birthday Letter</em>
+          </h3>
+          <p class="section-lead" id="surpriseStatusCopy">
+            Complete all 5 celebration tasks above to break the seal and unveil the grand tribute letter.
+          </p>
+          <div style="margin-top:1.25rem; display:flex; flex-wrap:wrap; justify-content:center; gap:0.75rem;">
+            <button type="button" class="btn btn-primary" id="openSurpriseBtn" disabled>
+              Locked — Finish Tasks to Open
+            </button>
+          </div>
+
+          <div class="surprise-letter" id="surpriseLetter">
+            <p style="margin-top:0;"><strong>Dearest <span data-mom-name>Aleema</span>,</strong></p>
+            <p id="surpriseLetterBody">
+              If words could hold half the gratitude we carry for you, this page would overflow forever. Thank you for every quiet sacrifice, every comforting smile, every lesson taught with gentleness, and every celebration you made magical for us. Today is our turn to celebrate you — may your new year be radiant with health, peace, laughter, and dreams fulfilled.
+            </p>
+            <p style="margin-bottom:0; text-align:right;"><em>Forever yours, with all our love ♥</em></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Wishes Wall & Live-Preview Wish Theme Composer
+         =================================================================== -->
+    <section id="wishes">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="eyebrow">The Wish Wall</span>
+          <h2 class="section-title">Make a Wish for <em>Her</em></h2>
+          <p class="section-lead">
+            Choose a festive card theme, add a sticker, preview your tribute live, and pin your birthday blessing to the gallery.
+          </p>
+        </header>
+
+        <div class="wish-layout">
+          <!-- Wish Composer -->
+          <div class="wish-composer reveal-left">
+            <h3 style="margin:0 0 1.15rem; font-family:var(--font-display); font-size:1.45rem;">Compose Your Wish</h3>
+            <form id="wishForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="wishName">Your Name</label>
+                  <input type="text" id="wishName" placeholder="e.g., Aarav, Priya" required maxlength="40" />
+                </div>
+                <div class="field">
+                  <label for="wishRelation">Relationship</label>
+                  <select id="wishRelation">
+                    <option>Son</option>
+                    <option>Daughter</option>
+                    <option>Spouse</option>
+                    <option>Sibling</option>
+                    <option>Grandchild</option>
+                    <option>Dear Friend</option>
+                    <option>Family</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="wishMessage">Your Birthday Message</label>
+                <textarea id="wishMessage" placeholder="Write a warm wish, favorite memory, or blessing for ..." required maxlength="320"></textarea>
+              </div>
+
+              <div class="field">
+                <label>Wish Card Theme</label>
+                <div class="picker-row" id="wishThemePicker">
+                  <button type="button" class="wish-theme-chip active" data-wish-theme="gold">Gold Foil</button>
+                  <button type="button" class="wish-theme-chip" data-wish-theme="rose">Rose Silk</button>
+                  <button type="button" class="wish-theme-chip" data-wish-theme="marigold">Marigold</button>
+                  <button type="button" class="wish-theme-chip" data-wish-theme="midnight">Midnight Star</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Choose a Sticker</label>
+                <div class="picker-row" id="stickerPicker">
+                  <button type="button" class="sticker-chip active" data-sticker="💐" aria-label="Bouquet">💐</button>
+                  <button type="button" class="sticker-chip" data-sticker="💖" aria-label="Heart">💖</button>
+                  <button type="button" class="sticker-chip" data-sticker="✨" aria-label="Sparkles">✨</button>
+                  <button type="button" class="sticker-chip" data-sticker="🎂" aria-label="Cake">🎂</button>
+                  <button type="button" class="sticker-chip" data-sticker="👑" aria-label="Crown">👑</button>
+                  <button type="button" class="sticker-chip" data-sticker="🌸" aria-label="Flower">🌸</button>
+                </div>
+              </div>
+
+              <div class="wish-preview-label">Live Card Preview</div>
+              <div class="wish-card" id="wishPreviewCard" data-card-theme="gold" style="margin-bottom:1.15rem;">
+                <div class="wish-card-top">
+                  <span class="wish-sticker" id="previewSticker">💐</span>
+                  <span style="font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; opacity:0.65;">Preview</span>
+                </div>
+                <p class="wish-message" id="previewMessage">Wishing you a birthday filled with endless laughter, peace, and love.</p>
+                <div class="wish-author" id="previewAuthor">Your Name</div>
+                <div class="wish-relation" id="previewRelation">Son</div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%;">
+                Post Wish & Celebrate 🎉
+              </button>
+            </form>
+          </div>
+
+          <!-- Wish Display Wall / Carousel -->
+          <div class="reveal-right delay-1">
+            <div class="wishes-header-row">
+              <div class="wishes-count" id="wishesCountHeading">3 Birthday Wishes</div>
+              <div class="view-toggle" role="tablist" aria-label="Wish wall layout">
+                <button type="button" class="active" data-wish-view="grid">Wall Grid</button>
+                <button type="button" data-wish-view="carousel">Card Carousel</button>
+              </div>
+            </div>
+
+            <div class="wishes-grid" id="wishesGrid"></div>
+
+            <div class="wishes-carousel-view" id="wishesCarouselView">
+              <div id="wishActiveSlideContainer"></div>
+              <div class="carousel-controls" style="margin-top:1.1rem;">
+                <button type="button" class="icon-btn" id="wishPrevBtn" aria-label="Previous wish">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <span id="wishSlideIndicator" style="font-size:0.88rem; color:var(--ink-muted);">1 / 3</span>
+                <button type="button" class="icon-btn" id="wishNextBtn" aria-label="Next wish">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       Grand Finale Footer
+       ===================================================================== -->
+  <footer class="finale-footer">
+    <div class="container reveal">
+      <span class="eyebrow">Grand Finale</span>
+      <h2 class="finale-title">
+        Cheers to Many More Golden Years of <em><span data-mom-short>Aleema</span></em>
+      </h2>
+      <p class="section-lead">
+        Thank you for being part of this celebration. May every scroll, memory, and wish remind her how deeply she is cherished.
+      </p>
+      <div class="finale-actions">
+        <button type="button" class="btn btn-primary" id="finaleFireworksBtn">Launch Grand Fireworks 🎆</button>
+        <button type="button" class="btn btn-ghost" id="replayWelcomeBtn">Replay Welcome Entrance</button>
+        <!-- <button type="button" class="btn btn-ghost" id="exportWishesBtn">Export Wishes (JSON)</button> -->
+      </div>
+      <div class="footer-bottom">
+        <span>Made with love for <strong data-mom-name>Our Dearest Aleema</strong></span>
+        <span>Tip: Use the Customize button anytime to personalize her name, subtitle, and surprise letter.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       Customize Modal (Personalize Name, Subtitle, Letter)
+       ===================================================================== -->
+  <div class="modal-backdrop" id="customizeModal" role="dialog" aria-modal="true" aria-labelledby="customizeTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="customizeTitle">Personalize Celebration</h3>
+        <button type="button" class="icon-btn" data-close-modal="customizeModal" aria-label="Close customize modal">✕</button>
+      </div>
+      <form id="customizeForm">
+        <div class="field">
+          <label for="cfgMomName">Full Display Name / Title</label>
+          <input type="text" id="cfgMomName" placeholder="e.g., Our Dearest Mom, Amma, Meera" maxlength="45" />
+        </div>
+        <div class="field">
+          <label for="cfgMomShort">Short Name (Nav & Footer)</label>
+          <input type="text" id="cfgMomShort" placeholder="e.g., Mom, Amma" maxlength="20" />
+        </div>
+        <div class="field">
+          <label for="cfgMilestone">Milestone Headline</label>
+          <input type="text" id="cfgMilestone" placeholder="e.g., Celebrating 50 Golden Years" maxlength="45" />
+        </div>
+        <div class="field">
+          <label for="cfgDateLabel">Date / Occasion Subtitle</label>
+          <input type="text" id="cfgDateLabel" placeholder="e.g., December 28, 2026" maxlength="45" />
+        </div>
+        <div class="field">
+          <label for="cfgLetter">Grand Surprise Letter Message</label>
+          <textarea id="cfgLetter" rows="4"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.1rem;">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="customizeModal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Photo Lightbox Modal
+       ===================================================================== -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Photo preview">
+    <div class="modal-panel lightbox-panel">
+      <div class="modal-head" style="margin-bottom:0.5rem;">
+        <h3 id="lightboxTitle" style="font-size:1.15rem;">Memory Photo</h3>
+        <button type="button" class="icon-btn" data-close-modal="lightboxModal" aria-label="Close photo preview">✕</button>
+      </div>
+      <img id="lightboxImg" src="" alt="Enlarged memory" />
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
