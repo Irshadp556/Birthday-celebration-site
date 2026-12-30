@@ -312,13 +312,38 @@
   const bgMusic = new Audio('music/song.mp3');
   bgMusic.loop = true;
   bgMusic.volume = 0.65;
+  bgMusic.setAttribute('playsinline', '');
   let musicPlaying = false;
 
   const musicBtn = document.getElementById('musicToggleBtn');
+  const syncMusicBtn = () => {
+    musicBtn.setAttribute('aria-pressed', String(musicPlaying));
+    musicBtn.style.background = musicPlaying ? 'var(--primary-soft)' : '';
+    musicBtn.style.borderColor = musicPlaying ? 'var(--primary)' : '';
+  };
+
+  // Call directly inside a click/touch handler for mobile autoplay
+  const startMusic = () => {
+    if (musicPlaying) return;
+    const p = bgMusic.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        musicPlaying = true;
+        syncMusicBtn();
+      }).catch(() => {
+        musicPlaying = false;
+        syncMusicBtn();
+      });
+    } else {
+      musicPlaying = true;
+      syncMusicBtn();
+    }
+  };
+
   const toggleMusic = async (forceOn = false) => {
     if (forceOn && musicPlaying) return;
-
     const shouldPlay = forceOn ? true : !musicPlaying;
+
     if (shouldPlay) {
       try {
         await bgMusic.play();
@@ -333,10 +358,7 @@
       musicPlaying = false;
       showToast('Music paused');
     }
-
-    musicBtn.setAttribute('aria-pressed', String(musicPlaying));
-    musicBtn.style.background = musicPlaying ? 'var(--primary-soft)' : '';
-    musicBtn.style.borderColor = musicPlaying ? 'var(--primary)' : '';
+    syncMusicBtn();
   };
   musicBtn.addEventListener('click', () => toggleMusic(false));
 
@@ -351,8 +373,6 @@
     });
     saveState();
     if (announce) {
-      const names = { ivory: 'Champagne Ivory', rose: 'Blossom Rose', midnight: 'Midnight Gala', marigold: 'Sunset Marigold' };
-      // showToast(`Theme switched to ${names[theme] || theme}`);
       burstConfetti(cw * 0.5, 90, 32, 7);
     }
   };
@@ -392,7 +412,7 @@
     document.title = `Happy Birthday, ${state.config.momShort} — A Grand Celebration`;
   };
 
-    /* ========================================================================
+  /* ========================================================================
      4. Welcome Entrance Curtain (Persist across refresh, reset on Back)
      ======================================================================== */
   const welcomeOverlay = document.getElementById('welcomeOverlay');
@@ -412,13 +432,14 @@
     burstConfetti(cw * 0.5, ch * 0.42, 100, 12);
     launchPetalShower(32);
 
-    if (withMusic) toggleMusic(true);
-
     document.querySelectorAll('.hero .reveal, .hero .reveal-scale')
       .forEach((el) => el.classList.add('is-visible'));
 
     state.entered = true;
     saveState();
+
+    // Start music AFTER the DOM updates but still inside the click call stack
+    if (withMusic) startMusic();
   };
 
   // Restore on load: if previously entered, skip welcome
@@ -432,16 +453,15 @@
     showWelcome();
   }
 
-  // Track a single "welcome" history entry so browser Back returns to it
   history.replaceState({ screen: 'welcome' }, '', location.pathname + location.search);
 
   document.getElementById('enterCelebrationBtn')
     .addEventListener('click', () => {
+      // Call startMusic() synchronously in the gesture for mobile autoplay
       hideWelcome(true);
       history.pushState({ screen: 'celebration' }, '', location.pathname + location.search);
     });
 
-  // "Replay Welcome Entrance" resets and shows the first screen again
   document.getElementById('replayWelcomeBtn').addEventListener('click', () => {
     state.entered = false;
     saveState();
@@ -449,7 +469,6 @@
     history.pushState({ screen: 'welcome' }, '', location.pathname + location.search);
   });
 
-  // Browser Back/Forward handling — only react to welcome↔celebration transitions
   window.addEventListener('popstate', () => {
     const screen = history.state && history.state.screen;
     if (screen === 'celebration') {
@@ -459,8 +478,13 @@
       saveState();
       showWelcome();
     }
-    // For any other state (hash changes like #wishes), do nothing.
   });
+
+  // Fallback for strict mobile browsers: first touch anywhere after entering starts music
+  document.addEventListener('touchstart', function onceStart() {
+    if (state.entered && !musicPlaying) startMusic();
+    document.removeEventListener('touchstart', onceStart);
+  }, { passive: true, once: true });
 
   /* ========================================================================
      5. Smooth Scroll Progress, Reveal Observer & Subtle Parallax
@@ -981,7 +1005,6 @@
 
   document.getElementById('heroFireworksBtn').addEventListener('click', () => {
     launchFireworks(5);
-    // showToast('Lighting up the sky for Aleema 🎆');
   });
   document.getElementById('finaleFireworksBtn').addEventListener('click', () => {
     launchFireworks(7);
@@ -989,7 +1012,7 @@
     showToast('Grand Birthday Fireworks! 🎆');
   });
 
-    const exportBtn = document.getElementById('exportWishesBtn');
+  const exportBtn = document.getElementById('exportWishesBtn');
   if (exportBtn) {
     exportBtn.addEventListener('click', () => {
       const blob = new Blob([JSON.stringify({ config: state.config, wishes: state.wishes }, null, 2)], { type: 'application/json' });
