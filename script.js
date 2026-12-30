@@ -69,7 +69,6 @@
   const DEFAULT_LETTER = 'If words could hold half the gratitude we carry for you, this page would overflow forever. Thank you for every quiet sacrifice, every comforting smile, every lesson taught with gentleness, and every celebration you made magical for us. Today is our turn to celebrate you — may your new year be radiant with health, peace, laughter, and dreams fulfilled.';
 
   // One-time cleanup: reset any old "entered: true" saved in localStorage
-  // so users are always shown the welcome page on a fresh visit.
   try {
     const raw0 = localStorage.getItem(STORAGE_KEY);
     if (raw0) {
@@ -324,6 +323,7 @@
   bgMusic.loop = true;
   bgMusic.volume = 0.65;
   bgMusic.setAttribute('playsinline', '');
+  bgMusic.preload = 'auto';
   let musicPlaying = false;
 
   const musicBtn = document.getElementById('musicToggleBtn');
@@ -336,17 +336,32 @@
   // Call directly inside a click/touch handler for mobile autoplay
   const startMusic = () => {
     if (musicPlaying) return;
-    const p = bgMusic.play();
-    if (p && typeof p.then === 'function') {
-      p.then(() => {
+    try {
+      const p = bgMusic.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          musicPlaying = true;
+          syncMusicBtn();
+        }).catch(() => {
+          // Mobile network may not have buffered yet — retry once ready
+          const retry = () => {
+            bgMusic.play().then(() => {
+              musicPlaying = true;
+              syncMusicBtn();
+            }).catch(() => {});
+          };
+          if (bgMusic.readyState >= 2) {
+            retry();
+          } else {
+            bgMusic.addEventListener('canplaythrough', retry, { once: true });
+          }
+        });
+      } else {
         musicPlaying = true;
         syncMusicBtn();
-      }).catch(() => {
-        musicPlaying = false;
-        syncMusicBtn();
-      });
-    } else {
-      musicPlaying = true;
+      }
+    } catch {
+      musicPlaying = false;
       syncMusicBtn();
     }
   };
@@ -425,8 +440,8 @@
 
   /* ========================================================================
      4. Welcome Entrance Curtain
-        - Always shows welcome on fresh visit / new tab
-        - Refresh in the same tab keeps you inside (sessionStorage)
+        - Fresh open / new tab / reopened URL → ALWAYS shows welcome page
+        - Only a true page reload in the same tab stays inside
         - Back button returns to welcome screen
      ======================================================================== */
   const welcomeOverlay = document.getElementById('welcomeOverlay');
@@ -455,7 +470,10 @@
     if (withMusic) startMusic();
   };
 
-  const alreadyEnteredThisTab = sessionStorage.getItem(SESSION_ENTERED_KEY) === '1';
+  // Detect true reload (not fresh open / new tab)
+  const navEntry = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
+  const isReload = navEntry && navEntry.type === 'reload';
+  const alreadyEnteredThisTab = isReload && sessionStorage.getItem(SESSION_ENTERED_KEY) === '1';
 
   if (alreadyEnteredThisTab) {
     welcomeOverlay.classList.add('is-hidden');
@@ -464,10 +482,16 @@
     document.querySelectorAll('.hero .reveal, .hero .reveal-scale')
       .forEach((el) => el.classList.add('is-visible'));
   } else {
+    // Fresh visit / new tab / reopened URL → always show welcome page
+    sessionStorage.removeItem(SESSION_ENTERED_KEY);
     showWelcome();
   }
 
-  history.replaceState({ screen: alreadyEnteredThisTab ? 'celebration' : 'welcome' }, '', location.pathname + location.search);
+  history.replaceState(
+    { screen: alreadyEnteredThisTab ? 'celebration' : 'welcome' },
+    '',
+    location.pathname + location.search
+  );
 
   document.getElementById('enterCelebrationBtn')
     .addEventListener('click', () => {
