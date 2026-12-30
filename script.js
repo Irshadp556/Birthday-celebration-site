@@ -68,6 +68,19 @@
 
   const DEFAULT_LETTER = 'If words could hold half the gratitude we carry for you, this page would overflow forever. Thank you for every quiet sacrifice, every comforting smile, every lesson taught with gentleness, and every celebration you made magical for us. Today is our turn to celebrate you — may your new year be radiant with health, peace, laughter, and dreams fulfilled.';
 
+  // One-time cleanup: reset any old "entered: true" saved in localStorage
+  // so users are always shown the welcome page on a fresh visit.
+  try {
+    const raw0 = localStorage.getItem(STORAGE_KEY);
+    if (raw0) {
+      const parsed0 = JSON.parse(raw0);
+      if (parsed0 && parsed0.entered) {
+        parsed0.entered = false;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed0));
+      }
+    }
+  } catch { /* ignore */ }
+
   // State hydration
   const loadState = () => {
     try {
@@ -76,7 +89,6 @@
       const parsed = JSON.parse(raw);
       return {
         theme: parsed.theme || 'midnight',
-        entered: !!parsed.entered,
         config: {
           momName: parsed.config?.momName || 'Our Dearest Aleema',
           momShort: parsed.config?.momShort || 'Aleema',
@@ -98,7 +110,6 @@
     } catch {
       return {
         theme: 'midnight',
-        entered: false,
         config: {
           momName: 'Our Dearest Aleema',
           momShort: 'Aleema',
@@ -413,9 +424,13 @@
   };
 
   /* ========================================================================
-     4. Welcome Entrance Curtain (Persist across refresh, reset on Back)
+     4. Welcome Entrance Curtain
+        - Always shows welcome on fresh visit / new tab
+        - Refresh in the same tab keeps you inside (sessionStorage)
+        - Back button returns to welcome screen
      ======================================================================== */
   const welcomeOverlay = document.getElementById('welcomeOverlay');
+  const SESSION_ENTERED_KEY = 'mom_celebration_entered';
 
   const showWelcome = () => {
     welcomeOverlay.classList.remove('is-hidden');
@@ -435,15 +450,14 @@
     document.querySelectorAll('.hero .reveal, .hero .reveal-scale')
       .forEach((el) => el.classList.add('is-visible'));
 
-    state.entered = true;
-    saveState();
+    sessionStorage.setItem(SESSION_ENTERED_KEY, '1');
 
-    // Start music AFTER the DOM updates but still inside the click call stack
     if (withMusic) startMusic();
   };
 
-  // Restore on load: if previously entered, skip welcome
-  if (state.entered) {
+  const alreadyEnteredThisTab = sessionStorage.getItem(SESSION_ENTERED_KEY) === '1';
+
+  if (alreadyEnteredThisTab) {
     welcomeOverlay.classList.add('is-hidden');
     document.body.classList.remove('locked');
     document.body.classList.add('entered');
@@ -453,18 +467,16 @@
     showWelcome();
   }
 
-  history.replaceState({ screen: 'welcome' }, '', location.pathname + location.search);
+  history.replaceState({ screen: alreadyEnteredThisTab ? 'celebration' : 'welcome' }, '', location.pathname + location.search);
 
   document.getElementById('enterCelebrationBtn')
     .addEventListener('click', () => {
-      // Call startMusic() synchronously in the gesture for mobile autoplay
       hideWelcome(true);
       history.pushState({ screen: 'celebration' }, '', location.pathname + location.search);
     });
 
   document.getElementById('replayWelcomeBtn').addEventListener('click', () => {
-    state.entered = false;
-    saveState();
+    sessionStorage.removeItem(SESSION_ENTERED_KEY);
     showWelcome();
     history.pushState({ screen: 'welcome' }, '', location.pathname + location.search);
   });
@@ -474,15 +486,14 @@
     if (screen === 'celebration') {
       hideWelcome(false);
     } else if (screen === 'welcome') {
-      state.entered = false;
-      saveState();
+      sessionStorage.removeItem(SESSION_ENTERED_KEY);
       showWelcome();
     }
   });
 
-  // Fallback for strict mobile browsers: first touch anywhere after entering starts music
+  // Fallback for strict mobile browsers: first touch after entering starts music
   document.addEventListener('touchstart', function onceStart() {
-    if (state.entered && !musicPlaying) startMusic();
+    if (sessionStorage.getItem(SESSION_ENTERED_KEY) === '1' && !musicPlaying) startMusic();
     document.removeEventListener('touchstart', onceStart);
   }, { passive: true, once: true });
 
